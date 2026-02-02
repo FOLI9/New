@@ -1,0 +1,274 @@
+\\--\\[\\[🔥 Universal Hub v8 - Full Features\\]\\]
+local P=game:GetService(\"Players\")local R=game:GetService(\"RunService\")local U=game:GetService(\"UserInputService\")local L=game:GetService(\"Lighting\")local W=game:GetService(\"Workspace\")local T=game:GetService(\"TweenService\")local C=game:GetService(\"CoreGui\")local H=game:GetService(\"HttpService\")local TP=game:GetService(\"TeleportService\")
+local LP=P.LocalPlayer
+local Cht,Hum,HRP=LP.Character or LP.CharacterAdded:Wait(),nil,nil
+local function Upd()Cht=LP.Character or LP.CharacterAdded:Wait()Hum=Cht:WaitForChild(\"Humanoid\")HRP=Cht:WaitForChild(\"HumanoidRootPart\")end Upd()
+
+local En={N=false,F=false,B=false,A=false,S=false,T=true,K=false,L=false,X=false,NF=false,ESP=false,TC=false,NP=false}
+local V={FS=50,WS=100,AS=0.15,AF=150,BS=60}
+local NC,AFK,FLC,XP={},{},{},{}
+local FBConn,NFConn,XRConn=nil,nil,nil
+
+local function N(t,p)local n=Instance.new(t)for k,v in pairs(p or{})do n\\[k\\]=v end return n end
+local function Tw(o,p,d)T:Create(o,TweenInfo.new(d or 0.35,Enum.EasingStyle.Quad),p):Play()end
+
+\\-- GUI
+local SG=N(\"ScreenGui\",{Name=\"UHv8\",Parent=C,ResetOnSpawn=false,ZIndexBehavior=Enum.ZIndexBehavior.Sibling})
+local MF=N(\"Frame\",{Size=UDim2.new(0,0,0,0),Position=UDim2.new(0.5,0,0.5,0),BackgroundColor3=Color3.fromRGB(10,14,22),ClipsDescendants=true,Visible=false,Parent=SG})
+N(\"UICorner\",{CornerRadius=UDim.new(0,16),Parent=MF})
+
+\\-- Animated holographic background
+local HB=N(\"Frame\",{Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,ClipsDescendants=true,Parent=MF})
+local Lines={}for i=1,6 do Lines\\[i\\]=N(\"Frame\",{Size=UDim2.new(1,0,0,1),Position=UDim2.new(0,0,i/7,0),BackgroundColor3=Color3.fromRGB(0,200,255),BackgroundTransparency=0.88,Parent=HB})end
+local Dots={}for i=1,10 do Dots\\[i\\]=N(\"Frame\",{Size=UDim2.new(0,3,0,3),Position=UDim2.new(math.random()\\*0.9,0,math.random()\\*0.9,0),BackgroundColor3=Color3.fromRGB(0,255,180),BackgroundTransparency=0.6,Parent=HB})N(\"UICorner\",{CornerRadius=UDim.new(1,0),Parent=Dots\\[i\\]})end
+
+spawn(function()while true do for i=1,6 do Tw(Lines\\[i\\],{Position=UDim2.new(0,0,i/7+math.sin(tick()\\*0.5+i)\\*0.015,0)},1.2)end for i=1,10 do Tw(Dots\\[i\\],{Position=UDim2.new(math.random()\\*0.9,0,math.random()\\*0.9,0)},3)end wait(1)end end)
+
+N(\"ImageLabel\",{Size=UDim2.new(1,40,1,40),Position=UDim2.new(0.5,0,0.5,0),AnchorPoint=Vector2.new(0.5,0.5),BackgroundTransparency=1,Image=\"rbxassetid://6015897843\",ImageColor3=Color3.fromRGB(0,150,255),ImageTransparency=0.8,ScaleType=Enum.ScaleType.Slice,SliceCenter=Rect.new(49,49,450,450),ZIndex=0,Parent=MF})
+
+\\-- Title bar
+local TB=N(\"Frame\",{Size=UDim2.new(1,0,0,38),BackgroundColor3=Color3.fromRGB(18,26,40),Parent=MF})
+N(\"UICorner\",{CornerRadius=UDim.new(0,16),Parent=TB})
+N(\"Frame\",{Size=UDim2.new(1,0,0,20),Position=UDim2.new(0,0,1,-10),BackgroundColor3=Color3.fromRGB(18,26,40),BorderSizePixel=0,Parent=TB})
+N(\"TextLabel\",{Size=UDim2.new(0.6,0,1,0),Position=UDim2.new(0,12,0,0),BackgroundTransparency=1,Text=\"🔥 UNIVERSAL HUB\",TextColor3=Color3.fromRGB(0,230,255),TextSize=14,Font=Enum.Font.GothamBlack,Parent=TB})
+
+\\-- Close button
+local CB=N(\"TextButton\",{Size=UDim2.new(0,26,0,26),Position=UDim2.new(1,-34,0,6),BackgroundColor3=Color3.fromRGB(220,60,60),Text=\"✕\",TextColor3=Color3.new(1,1,1),TextSize=13,Font=Enum.Font.GothamBold,AutoButtonColor=false,Parent=TB})
+N(\"UICorner\",{CornerRadius=UDim.new(0,6),Parent=CB})
+
+\\-- Tabs
+local TC=N(\"Frame\",{Size=UDim2.new(1,0,0,30),Position=UDim2.new(0,0,0,38),BackgroundTransparency=1,Parent=MF})
+local TI=N(\"Frame\",{Size=UDim2.new(0,50,0,2),Position=UDim2.new(0.015,0,1,-2),BackgroundColor3=Color3.fromRGB(0,230,255),Parent=TC})
+
+local CF={}
+local TabBtns={}
+local function MkTab(n,t,x)
+\tlocal b=N(\"TextButton\",{Size=UDim2.new(0.16,0,1,-4),Position=UDim2.new(x,0,0,2),BackgroundTransparency=1,Text=t,TextColor3=Color3.fromRGB(140,150,170),TextSize=10,Font=Enum.Font.GothamBold,Parent=TC})
+\tTabBtns\\[n\\]=b
+\tCF\\[n\\]=N(\"ScrollingFrame\",{Size=UDim2.new(1,-12,1,-74),Position=UDim2.new(0,6,0,72),BackgroundTransparency=1,ScrollBarThickness=3,ScrollBarImageColor3=Color3.fromRGB(0,180,255),CanvasSize=UDim2.new(0,0,0,600),Visible=false,Parent=MF})
+\tN(\"UIListLayout\",{Padding=UDim.new(0,5),Parent=CF\\[n\\]})
+\treturn b
+end
+
+MkTab(\"Server\",\"SERVER\",0.015)MkTab(\"Player\",\"PLAYER\",0.185)MkTab(\"Vision\",\"VISION\",0.355)MkTab(\"Combat\",\"COMBAT\",0.525)MkTab(\"Interface\",\"UI\",0.695)MkTab(\"Extra\",\"MORE\",0.865)
+
+local CurTab=nil
+local function SwTab(t)
+\tif CurTab==t then return end
+\tCurTab=t
+\tfor n,c in pairs(CF)do c.Visible=(n==t)end
+\tlocal pos=({Server=0.015,Player=0.185,Vision=0.355,Combat=0.525,Interface=0.695,Extra=0.865})\\[t\\]
+\tTw(TI,{Position=UDim2.new(pos,0,1,-2)},0.25)
+\tfor \\_,b in pairs(TabBtns)do Tw(b,{TextColor3=Color3.fromRGB(140,150,170)},0.2)end
+\tTw(TabBtns\\[t\\],{TextColor3=Color3.fromRGB(0,230,255)},0.2)
+end
+
+\\-- Toggle button
+local TGB=N(\"TextButton\",{Size=UDim2.new(0,V.BS,0,V.BS),Position=UDim2.new(0,20,0.5,-30),BackgroundColor3=Color3.fromRGB(22,30,45),Text=\"🔥\",TextSize=22,Font=Enum.Font.GothamBold,AutoButtonColor=false,Parent=SG})
+N(\"UICorner\",{CornerRadius=UDim.new(0,16),Parent=TGB})
+N(\"UIStroke\",{Color=Color3.fromRGB(0,200,255),Thickness=2,Parent=TGB})
+
+local function Drg(f)local d,s,p0=false,nil,nil
+\tf.InputBegan:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then d,s,p0=true,i.Position,f.Position end end)
+\tf.InputChanged:Connect(function(i)if d and(i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch)then local o=i.Position-s f.Position=UDim2.new(p0.X.Scale,p0.X.Offset+o.X,p0.Y.Scale,p0.Y.Offset+o.Y)end end)
+\tf.InputEnded:Connect(function()d=false end)
+end
+Drg(TGB)
+
+\\-- GUI toggle
+local Op=false
+local function TgG()
+\tOp=not Op
+\tif Op then MF.Visible=true Tw(MF,{Size=UDim2.new(0,340,0,400),Position=UDim2.new(0.5,-170,0.5,-200)},0.35)if not CurTab then SwTab(\"Player\")end
+\telse Tw(MF,{Size=UDim2.new(0,0,0,0),Position=UDim2.new(0.5,0,0.5,0)},0.25)task.delay(0.25,function()if not Op then MF.Visible=false end end)end
+end
+
+TGB.MouseButton1Click:Connect(TgG)
+CB.MouseButton1Click:Connect(function()Op=false TgG()end)
+U.InputBegan:Connect(function(i,g)if not g and(i.KeyCode==Enum.KeyCode.RightShift or i.KeyCode==Enum.KeyCode.DPadDown)then TgG()end end)
+
+for n,b in pairs(TabBtns)do b.MouseButton1Click:Connect(function()SwTab(n)end)end
+
+\\-- UI creators
+local function CT(p,n,i,cb)
+\tlocal f=N(\"Frame\",{Size=UDim2.new(1,0,0,42),BackgroundColor3=Color3.fromRGB(24,32,48),Parent=p})N(\"UICorner\",{CornerRadius=UDim.new(0,10),Parent=f})
+\tN(\"TextLabel\",{Size=UDim2.new(0,26,0,26),Position=UDim2.new(0,10,0.5,-13),BackgroundTransparency=1,Text=i,TextSize=15,Parent=f})
+\tN(\"TextLabel\",{Size=UDim2.new(0.5,0,1,0),Position=UDim2.new(0,40,0,0),BackgroundTransparency=1,Text=n,TextColor3=Color3.new(1,1,1),TextSize=12,Font=Enum.Font.Gotham,TextXAlignment=Enum.TextXAlignment.Left,Parent=f})
+\tlocal b=N(\"TextButton\",{Size=UDim2.new(0,44,0,22),Position=UDim2.new(1,-56,0.5,-11),BackgroundColor3=Color3.fromRGB(55,65,85),Text=\"\",AutoButtonColor=false,Parent=f})N(\"UICorner\",{CornerRadius=UDim.new(1,0),Parent=b})
+\tlocal k=N(\"Frame\",{Size=UDim2.new(0,16,0,16),Position=UDim2.new(0,3,0.5,-8),BackgroundColor3=Color3.new(1,1,1),Parent=b})N(\"UICorner\",{CornerRadius=UDim.new(1,0),Parent=k})
+\tlocal e=false
+\tlocal function upd()if e then Tw(b,{BackgroundColor3=Color3.fromRGB(0,210,100)},0.2)Tw(k,{Position=UDim2.new(0,25,0.5,-8)},0.2)else Tw(b,{BackgroundColor3=Color3.fromRGB(55,65,85)},0.2)Tw(k,{Position=UDim2.new(0,3,0.5,-8)},0.2)end cb(e)end
+\tb.MouseButton1Click:Connect(function()e=not e upd()end)
+end
+
+local function CS(p,n,i,mn,mx,d,cb)
+\tlocal f=N(\"Frame\",{Size=UDim2.new(1,0,0,56),BackgroundColor3=Color3.fromRGB(24,32,48),Parent=p})N(\"UICorner\",{CornerRadius=UDim.new(0,10),Parent=f})
+\tlocal lb=N(\"TextLabel\",{Size=UDim2.new(1,-14,0,18),Position=UDim2.new(0,10,0,6),BackgroundTransparency=1,Text=i..\" \"..n..\": \"..d,TextColor3=Color3.new(1,1,1),TextSize=11,Font=Enum.Font.Gotham,TextXAlignment=Enum.TextXAlignment.Left,Parent=f})
+\tlocal bg=N(\"Frame\",{Size=UDim2.new(1,-14,0,8),Position=UDim2.new(0,10,0,32),BackgroundColor3=Color3.fromRGB(50,58,75),Parent=f})N(\"UICorner\",{CornerRadius=UDim.new(1,0),Parent=bg})
+\tlocal fl=N(\"Frame\",{Size=UDim2.new((d-mn)/(mx-mn),0,1,0),BackgroundColor3=Color3.fromRGB(0,200,255),Parent=bg})N(\"UICorner\",{CornerRadius=UDim.new(1,0),Parent=fl})
+\tlocal kn=N(\"Frame\",{Size=UDim2.new(0,14,0,14),Position=UDim2.new((d-mn)/(mx-mn),-7,0.5,-7),BackgroundColor3=Color3.new(1,1,1),Parent=bg})N(\"UICorner\",{CornerRadius=UDim.new(1,0),Parent=kn})
+\tlocal dr=false
+\tlocal function upd(inp)local ps=math.clamp((inp.Position.X-bg.AbsolutePosition.X)/bg.AbsoluteSize.X,0,1)local v=math.floor(mn+(mx-mn)\\*ps)fl.Size=UDim2.new(ps,0,1,0)kn.Position=UDim2.new(ps,-7,0.5,-7)lb.Text=i..\" \"..n..\": \"..v cb(v)return v end
+\tkn.InputBegan:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then dr=true end end)
+\tbg.InputBegan:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then upd(i)dr=true end end)
+\tU.InputChanged:Connect(function(i)if dr and(i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch)then upd(i)end end)
+\tU.InputEnded:Connect(function()dr=false end)
+end
+
+local function CBtn(p,n,i,cb)
+\tlocal f=N(\"Frame\",{Size=UDim2.new(1,0,0,38),BackgroundColor3=Color3.fromRGB(28,38,58),Parent=p})N(\"UICorner\",{CornerRadius=UDim.new(0,10),Parent=f})
+\tN(\"TextLabel\",{Size=UDim2.new(0,24,0,24),Position=UDim2.new(0,10,0.5,-12),BackgroundTransparency=1,Text=i,TextSize=15,Parent=f})
+\tN(\"TextLabel\",{Size=UDim2.new(0.55,0,1,0),Position=UDim2.new(0,38,0,0),BackgroundTransparency=1,Text=n,TextColor3=Color3.new(1,1,1),TextSize=11,Font=Enum.Font.Gotham,TextXAlignment=Enum.TextXAlignment.Left,Parent=f})
+\tlocal b=N(\"TextButton\",{Size=UDim2.new(0,56,0,24),Position=UDim2.new(1,-68,0.5,-12),BackgroundColor3=Color3.fromRGB(0,180,255),Text=\"CLICK\",TextColor3=Color3.new(1,1,1),TextSize=10,Font=Enum.Font.GothamBold,AutoButtonColor=false,Parent=f})N(\"UICorner\",{CornerRadius=UDim.new(0,6),Parent=b})
+\tb.MouseButton1Click:Connect(function()Tw(b,{BackgroundColor3=Color3.fromRGB(0,255,150)},0.1)task.delay(0.15,function()Tw(b,{BackgroundColor3=Color3.fromRGB(0,180,255)},0.2)end)cb()end)
+end
+
+\\-- Server functions
+local function SHop()local s,e=pcall(function()return H:JSONDecode(game:HttpGet(\"https://games.roblox.com/v1/games/\"..game.PlaceId..\"/servers/Public?sortOrder=Asc&limit=100\"))end)if s and e and e.data then for \\_,v in pairs(e.data)do if v.playing\u003Cv.maxPlayers and v.id\\~=game.JobId then TP:TeleportToPlaceInstance(game.PlaceId,v.id)return end end end end
+
+\\-- WORKING OUTLINE ESP
+local function ClearESP()
+\tfor \\_,pl in pairs(P:GetPlayers())do
+\t\tif pl\\~=LP and pl.Character then
+\t\t\tlocal hl=pl.Character:FindFirstChild(\"Totally NOT Esp\")
+\t\t\tlocal ic=pl.Character:FindFirstChild(\"Icon\")
+\t\t\tif hl then hl:Destroy()end
+\t\t\tif ic then ic:Destroy()end
+\t\tend
+\tend
+end
+
+local function RunESP()
+\tspawn(function()
+\t\twhile En.ESP do
+\t\t\tfor \\_,v in pairs(P:GetPlayers())do
+\t\t\t\tif v\\~=LP and v.Character and v.Character:FindFirstChild(\"HumanoidRootPart\")then
+\t\t\t\t\tlocal pos=0
+\t\t\t\t\tif LP.Character and LP.Character:FindFirstChild(\"HumanoidRootPart\")then
+\t\t\t\t\t\tpos=math.floor((LP.Character.HumanoidRootPart.Position-v.Character.HumanoidRootPart.Position).magnitude)
+\t\t\t\t\tend
+\t\t\t\t\tlocal shouldShow=not En.TC or (En.TC and v.TeamColor\\~=LP.TeamColor)
+\t\t\t\t\tif shouldShow then
+\t\t\t\t\t\tif not v.Character:FindFirstChild(\"Totally NOT Esp\")then
+\t\t\t\t\t\t\tlocal ESP=N(\"Highlight\",{Name=\"Totally NOT Esp\",Adornee=v.Character,Enabled=true,DepthMode=Enum.HighlightDepthMode.AlwaysOnTop,FillColor=v.TeamColor.Color,FillTransparency=0.5,OutlineColor=Color3.fromRGB(255,255,255),OutlineTransparency=0,Parent=v.Character})
+\t\t\t\t\t\t\tlocal Icon=N(\"BillboardGui\",{Name=\"Icon\",Active=true,AlwaysOnTop=true,ExtentsOffset=Vector3.new(0,1,0),LightInfluence=1,Size=UDim2.new(0,800,0,50),Parent=v.Character})
+\t\t\t\t\t\t\tN(\"TextLabel\",{Name=\"ESP Text\",BackgroundTransparency=1,Size=UDim2.new(0,800,0,50),Font=Enum.Font.SciFi,Text=v.Name..\" | Distance: \"..pos,TextColor3=v.TeamColor.Color,TextSize=18,TextWrapped=true,Parent=Icon})
+\t\t\t\t\t\telse
+\t\t\t\t\t\t\tlocal ic=v.Character:FindFirstChild(\"Icon\")
+\t\t\t\t\t\t\tif ic and ic:FindFirstChild(\"ESP Text\")then ic\\[\"ESP Text\"\\].Text=v.Name..\" | Distance: \"..pos end
+\t\t\t\t\t\tend
+\t\t\t\t\telse
+\t\t\t\t\t\tlocal hl=v.Character:FindFirstChild(\"Totally NOT Esp\")
+\t\t\t\t\t\tlocal ic=v.Character:FindFirstChild(\"Icon\")
+\t\t\t\t\t\tif hl then hl.Enabled=false end
+\t\t\t\t\t\tif ic then ic.Enabled=false end
+\t\t\t\t\tend
+\t\t\t\tend
+\t\t\tend
+\t\t\twait(0.1)
+\t\tend
+\t\tClearESP()
+\tend)
+end
+
+\\-- WORKING FLY V3
+local function StartFlyV3()
+\tloadstring(game:HttpGet(\"https://raw.githubusercontent.com/XNEOFF/FlyGuiV3/main/FlyGuiV3.txt\"))()
+end
+
+\\-- WORKING FAKE LAG (stutter movement)
+local FakeLagConn=nil
+local function eFL()
+\tif FakeLagConn then FakeLagConn:Disconnect()end
+\tFakeLagConn=R.RenderStepped:Connect(function()
+\t\tif not En.L then return end
+\t\tif math.random(1,15)==1 then
+\t\t\tif HRP then
+\t\t\t\tlocal lastC=HRP.CFrame
+\t\t\t\tHRP.Anchored=true
+\t\t\t\twait(math.random(50,200)/1000)
+\t\t\t\tif HRP then
+\t\t\t\t\tHRP.Anchored=false
+\t\t\t\t\tHRP.CFrame=lastC
+\t\t\t\tend
+\t\t\tend
+\t\tend
+\tend)
+end
+local function dFL()if FakeLagConn then FakeLagConn:Disconnect()FakeLagConn=nil end if HRP then HRP.Anchored=false end end
+
+\\-- WORKING NO PING (reduce network requests)
+local NoPingConn=nil
+local function eNP()
+\tif NoPingConn then NoPingConn:Disconnect()end
+\tNoPingConn=R.RenderStepped:Connect(function()
+\t\tif En.NP then
+\t\t\tsettings().Network.IncomingReplicationLag=0.08
+\t\telse
+\t\t\tsettings().Network.IncomingReplicationLag=0
+\t\tend
+\tend)
+end
+local function dNP()if NoPingConn then NoPingConn:Disconnect()NoPingConn=nil end settings().Network.IncomingReplicationLag=0 end
+
+\\-- Noclip
+local function eN()if NC.c then NC.c:Disconnect()end NC.c=R.Stepped:Connect(function()if En.N and Cht then for \\_,p in pairs(Cht:GetDescendants())do if p:IsA(\"BasePart\")then p.CanCollide=false end end end end)end
+local function dN()if NC.c then NC.c:Disconnect()NC.c=nil end if Cht then for \\_,p in pairs(Cht:GetDescendants())do if p:IsA(\"BasePart\")then p.CanCollide=true end end end end
+
+\\-- Fullbright
+local OB,OG,OO,OT=L.Brightness,L.GlobalShadows,L.OutdoorAmbient,L.Ambient
+local function eB()if FBConn then FBConn:Disconnect()end FBConn=R.RenderStepped:Connect(function()if En.B then L.Brightness=3 L.GlobalShadows=false L.Outdoor.new(1,1,1)L.Ambient=Color3.new(1,1,1)for \\_,o in pairs(L:GetDescendants())do if o:IsA(\"Atmosphere\")then o.Density=0 end end end end)end
+local function dB()if FBConn then FBConn:Disconnect()FBConn=nil end L.Brightness=OB L.GlobalShadows=OG L.OutdoorAmbient=OO L.Ambient=OT end
+
+\\-- No Fog
+local function eNF()if NFConn then NFConn:Disconnect()end NFConn=R.RenderStepped:Connect(function()if En.NF then L.FogEnd=100000 L.FogStart=0 for \\_,o in pairs(L:GetDescendants())do if o:IsA(\"Atmosphere\")then o.Haze=0 o.Glare=0 o.FogColor=Color3.new(1,1,1)o.FogStart=0 o.FogEnd=100000 end if o:IsA(\"FogEffect\")then o.Enabled=false end if o:IsA(\"BlurEffect\")then o.Enabled=false end end end end)end
+local function dNF()if NFConn then NFConn:Disconnect()NFConn=nil end L.FogEnd=100000 end
+
+\\-- X-Ray
+local function eX()if XRConn then XRConn:Disconnect()end for \\_,p in pairs(W:GetDescendants())do if p:IsA(\"BasePart\")and not p:IsDescendantOf(Cht)and p.Transparency\u003C1 and p.Name\\~=\"HumanoidRootPart\"then XP\\[p\\]={t=p.Transparency,c=p.Color,m=p.Material}p.Transparency=0.6 p.Color=Color3.new(0.5,0.5,0.5)p.Material=Enum.Material.ForceField end end XRConn=R.RenderStepped:Connect(function()if En.X then for p,d in pairs(XP)do if p then p.Transparency=0.6 end end end end)end
+local function dX()if XRConn then XRConn:Disconnect()XRConn=nil end for p,d in pairs(XP)do if p then p.Transparency=d.t p.Color=d.c p.Material=d.m end end XP={}end
+
+\\-- Aimbot
+local function gCP()local cp,sd,mp=nil,V.AF,U:GetMouseLocation()local cam=W.CurrentCamera for \\_,pl in pairs(P:GetPlayers())do if pl==LP or(En.T and pl.Team==LP.Team)then continue end local ch=pl.Character local hm=ch and ch:FindFirstChild(\"Humanoid\")local hd=ch and ch:FindFirstChild(\"Head\")if not hm or hm.Health\u003C=0 or not hd then continue end local sp,os=cam:WorldToViewportPoint(hd.Position)if not os then continue end local d=(Vector2.new(sp.X,sp.Y)-mp).Magnitude if d\u003Csd then sd,cp=d,pl end end return cp end
+local ABC
+local function eA()if ABC then ABC:Disconnect()end ABC=R.RenderStepped:Connect(function()if not En.A then return end if U:IsMouseButtonPressed(Enum.UserInputType.MouseButton2)or U:IsGamepadButtonDown(Enum.UserInputType.Gamepad1,Enum.KeyCode.ButtonL2)then local t=gCP()if t and t.Character and t.Character:FindFirstChild(\"Head\")then local cam=W.CurrentCamera cam.CFrame=cam.CFrame:Lerp(CFrame.new(cam.CFrame.Position,t.Character.Head.Position),V.AS)end end end)end
+local function dA()if ABC then ABC:Disconnect()ABC=nil end end
+
+\\-- Anti-AFK
+local function eK()if AFK.c then AFK.c:Disconnect()end local lt=tick()AFK.c=R.RenderStepped:Connect(function()if not En.K then return end if tick()-lt>300 then lt=tick()if Hum then Hum:ChangeState(Enum.HumanoidStateType.Jumping)end end end)end
+local function dK()if AFK.c then AFK.c:Disconnect()AFK.c=nil end end
+
+\\-- UI Elements
+CBtn(CF.Server,\"Server Hop\",\"🌐\",function()SHop()end)
+CBtn(CF.Server,\"Rejoin\",\"🔄\",function()TP:Teleport(game.PlaceId)end)
+CT(CF.Server,\"No Ping\",\"📶\",function(s)En.NP=s if s then eNP()else dNP()end end)
+
+CT(CF.Player,\"Noclip\",\"🔓\",function(s)En.N=s if s then eN()else dN()end end)
+CT(CF.Player,\"Speed\",\"⚡\",function(s)En.S=s if s then Hum.WalkSpeed=V.WS else Hum.WalkSpeed=16 end end)
+CT(CF.Player,\"Anti-AFK\",\"💤\",function(s)En.K=s if s then eK()else dK()end end)
+CS(CF.Player,\"Walk Speed\",\"🏃\",16,500,100,function(v)V.WS=v if En.S then Hum.WalkSpeed=v end end)
+CBtn(CF.Player,\"Reset\",\"💀\",function()if Hum then Hum.Health=0 end end)
+
+CT(CF.Vision,\"Outline ESP\",\"👁️\",function(s)En.ESP=s if s then RunESP()else ClearESP()end end)
+CT(CF.Vision,\"Team Check\",\"👥\",function(s)En.TC=s end)
+CT(CF.Vision,\"Fullbright\",\"💡\",function(s)En.B=s if s then eB()else dB()end end)
+CT(CF.Vision,\"No Fog\",\"🌫️\",function(s)En.NF=s if s then eNF()else dNF()end end)
+CT(CF.Vision,\"X-Ray\",\"🔍\",function(s)En.X=s if s then eX()else dX()end end)
+
+CT(CF.Combat,\"Aimbot\",\"🎯\",function(s)En.A=s if s then eA()else dA()end end)
+CS(CF.Combat,\"Smooth\",\"✨\",1,100,15,function(v)V.AS=v/100 end)
+CS(CF.Combat,\"FOV\",\"🔭\",50,500,150,function(v)V.AF=v end)
+
+CS(CF.Interface,\"Button Size\",\"🔘\",40,100,60,function(v)V.BS=v TGB.Size=UDim2.new(0,v,0,v)TGB.Position=UDim2.new(0,20,0.5,-v/2)TGB.TextSize=v/2.5 end)
+
+CT(CF.Extra,\"Fly V3\",\"🕊️\",function(s)if s then StartFlyV3()end end)
+CT(CF.Extra,\"Fake Lag\",\"📡\",function(s)En.L=s if s then eFL()else dFL()end end)
+
+LP.CharacterAdded:Connect(function(nc)Upd()if En.N then eN()end if En.S then Hum.WalkSpeed=V.WS end end)
+
+local function Nt(t)local n=N(\"Frame\",{Size=UDim2.new(0,260,0,48),Position=UDim2.new(1,20,1,-68),BackgroundColor3=Color3.fromRGB(20,28,42),Parent=SG})N(\"UICorner\",{CornerRadius=UDim.new(0,14),Parent=n})N(\"UIStroke\",{Color=Color3.fromRGB(0,200,255),Thickness=2,Parent=n})N(\"TextLabel\",{Size=UDim2.new(1,-12,1,0),Position=UDim2.new(0,6,0,0),BackgroundTransparency=1,Text=t,TextColor3=Color3.new(1,1,1),TextSize=11,Font=Enum.Font.Gotham,TextWrapped=true,Parent=n})Tw(n,{Position=UDim2.new(1,-280,1,-68)},0.4)task.delay(3,function()Tw(n,{Position=UDim2.new(1,20,1,-68)},0.3)task.wait(0.3)n:Destroy()end)end
+
+local PT=U.TouchEnabled and not U.KeyboardEnabled and\"Mobile\"or(U.GamepadEnabled and not U.KeyboardEnabled and\"Console\"or\"PC\")
+Nt(\"🔥 \"..PT..\" | RightShift/🔥/DPadDown\")
+
+print(\"🔥 UniversalHubv8 | \"..PT)
